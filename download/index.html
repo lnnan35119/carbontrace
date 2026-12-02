@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#dee8ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23e9ecf7'/%3E%3C/linearGradient%3E%3ClinearGradient id='d' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%235b5bd6'/%3E%3Cstop offset='1' stop-color='%239a9af2'/%3E%3C/linearGradient%3E%3CclipPath id='r'%3E%3Crect width='64' height='64' rx='14'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='64' height='64' fill='url(%23p)'/%3E%3Crect x='0.5' y='0.5' width='63' height='63' rx='13.5' fill='none' stroke='%23ffffff' stroke-opacity='.9' stroke-width='1'/%3E%3Cpath d='M19 32 A13 13 0 0 1 32 19 A13 13 0 0 1 45 32 A13 13 0 0 1 32 45 L20 45 Q19 45 19 44 L19 32 Z' transform='rotate(-45 32 32)' fill='url(%23d)'/%3E%3C/g%3E%3C/svg%3E">
+<title>碳迹 CarbonTrace · 获取应用</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #dee8ec; --ink: #334455; --muted: #82929c;
+    --line: rgba(255,255,255,.72); --glass: rgba(255,255,255,.58);
+    --accent: #5b5bd6; --accent-strong: #4f46c7; --accent-soft: rgba(91,91,214,.12);
+    --shadow: 0 24px 60px rgba(48,72,88,.14), 0 2px 8px rgba(48,72,88,.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.55; background: var(--bg);
+    display: flex; flex-direction: column;
+  }
+  .bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 8% -6%, rgba(255,255,255,.92), transparent 62%),
+      radial-gradient(760px 520px at 96% 8%, rgba(173,196,214,.72), transparent 64%),
+      linear-gradient(155deg, #e7eef1 0%, #dbe6eb 48%, #d3e0e6 100%);
+  }
+  .bg::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(88,116,136,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,116,136,.055) 1px, transparent 1px);
+    background-size: 52px 52px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.8), rgba(0,0,0,.16) 70%, transparent);
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.8), rgba(0,0,0,.16) 70%, transparent);
+  }
+  .bg::after {
+    content: ""; position: absolute; width: 440px; height: 440px; right: -120px; bottom: -160px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(240,157,157,.35), transparent 68%);
+    filter: blur(6px);
+  }
+  /* width:100% 必须有：body 是 flex 容器，只写 margin:auto 会让子项缩成内容宽度 */
+  header, main, footer { position: relative; z-index: 1; width: 100%; max-width: 1060px; margin: 0 auto; }
+  header { padding: calc(28px + env(safe-area-inset-top)) 24px 0; display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(255,255,255,.55));
+    border: 1px solid rgba(255,255,255,.9); box-shadow: var(--shadow);
+  }
+  .mark span {
+    width: 18px; height: 18px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+    background: linear-gradient(135deg, var(--accent), #8f8ff0);
+    box-shadow: 0 4px 12px rgba(91,91,214,.38);
+  }
+  h1 { margin: 0; font-family: "Iowan Old Style", "Palatino Linotype", "Songti SC", serif; font-size: clamp(24px, 6vw, 30px); font-weight: 500; letter-spacing: .06em; }
+  header p { margin: 2px 0 0; font-size: 11px; letter-spacing: .28em; color: var(--muted); }
+  .back {
+    margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px;
+    border-radius: 12px; text-decoration: none; font-size: 12px; color: var(--accent-strong);
+    background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.9);
+  }
+  .back:hover { background: rgba(255,255,255,.85); }
+  .back:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  main { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 30px 24px calc(56px + env(safe-area-inset-bottom)); }
+  .intro { max-width: 620px; margin-bottom: 26px; }
+  .intro h2 { margin: 0 0 8px; font-size: 15px; font-weight: 500; }
+  .intro p { margin: 0; color: var(--muted); font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .card {
+    padding: 28px 28px 26px; border-radius: 24px; background: var(--glass);
+    border: 1px solid var(--line); box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.85);
+    backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25);
+    display: flex; flex-direction: column; gap: 15px;
+  }
+  .icon {
+    width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center;
+    background: var(--accent-soft); border: 1px solid rgba(91,91,214,.2);
+  }
+  .icon svg { width: 26px; height: 26px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { margin: 0; font-size: 18px; font-weight: 500; }
+  .meta { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .desc { font-size: 12.5px; color: var(--muted); margin: 0; flex: 1; }
+  .btn {
+    min-height: 46px; padding: 0 16px; border-radius: 13px; display: inline-flex;
+    align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 500;
+    box-shadow: 0 12px 28px rgba(91,91,214,.28); transition: transform .16s, background .16s;
+  }
+  .btn:hover { transform: translateY(-1px); background: var(--accent-strong); }
+  .btn:active { transform: translateY(0) scale(.985); }
+  .btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  footer { padding: 0 24px 40px; font-size: 11px; color: var(--muted); }
+  @media (max-width: 820px) { .cards { grid-template-columns: 1fr; gap: 16px; } }
+  @media (max-width: 560px) { header, main, footer { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header>
+  <div class="mark" aria-hidden="true"><span></span></div>
+  <div><h1>碳迹</h1><p>CARBONTRACE</p></div>
+  <a class="back" href="../index.html">返回官网</a>
+</header>
+
+<main>
+  <div class="intro">
+    <h2>获取应用</h2>
+    <p>各端共用同一计算内核，离线可用。</p>
+  </div>
+
+  <div class="cards">
+    <article class="card">
+      <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+      <div><h3>Windows</h3><div class="meta">v1.0.0 · EXE · Windows 10/11</div></div>
+      <p class="desc">单文件原生窗口，双击即用，无需安装。</p>
+      <a class="btn" href="../downloads/windows/CarbonTrace-Windows-1.0.0.exe">下载客户端</a>
+    </article>
+
+    <article class="card">
+      <div class="icon"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+      <div><h3>Android</h3><div class="meta">v1.0.0 · APK · Android 6.0+</div></div>
+      <p class="desc">下载后打开安装，允许「未知来源」即可。</p>
+      <a class="btn" href="../downloads/android/CarbonTrace-v1.0.apk">下载 APK</a>
+    </article>
+  </div>
+</main>
+
+<footer>碳迹 CarbonTrace · 数据依据 GB/T 51366-2019 · 结果仅用于方案阶段比选</footer>
+
+<script>
+(function () {
+  // 下载按钮已硬编码为带凭证的线上绝对地址；此处为其余站内链接兜底。
+  // 页面即使丢失 sharecode（预览、转发、浏览器历史）也使用固定分享码，避免 403 /「没有文件」。
+  var DEFAULT_CODE = 'S4JMHYB6YG';
+  var code = new URLSearchParams(location.search).get('sharecode') || DEFAULT_CODE;
+  Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+    var raw = a.getAttribute('href');
+    if (!raw || /^(mailto:|data:|#)/i.test(raw)) return;
+    try {
+      var u = new URL(raw, location.href);
+      if (u.protocol.indexOf('http') !== 0) return;   // 本地预览 file:// 不改
+      u.searchParams.set('sharecode', code);
+      a.setAttribute('href', u.toString());
+    } catch (e) { /* 保持原链接 */ }
+  });
+})();
+</script>
+</body>
+</html>

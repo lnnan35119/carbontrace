@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#dee8ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23e9ecf7'/%3E%3C/linearGradient%3E%3ClinearGradient id='d' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%235b5bd6'/%3E%3Cstop offset='1' stop-color='%239a9af2'/%3E%3C/linearGradient%3E%3CclipPath id='r'%3E%3Crect width='64' height='64' rx='14'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='64' height='64' fill='url(%23p)'/%3E%3Crect x='0.5' y='0.5' width='63' height='63' rx='13.5' fill='none' stroke='%23ffffff' stroke-opacity='.9' stroke-width='1'/%3E%3Cpath d='M19 32 A13 13 0 0 1 32 19 A13 13 0 0 1 45 32 A13 13 0 0 1 32 45 L20 45 Q19 45 19 44 L19 32 Z' transform='rotate(-45 32 32)' fill='url(%23d)'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="碳迹">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="碳迹 CarbonTrace · 墙体材料碳足迹快速比选">
+<link rel="manifest" href="./manifest.webmanifest" id="ct-manifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>碳迹 CarbonTrace · 墙体碳足迹比选</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #dee8ec;
+    --ink: #334455;
+    --muted: #82929c;
+    --line: rgba(255,255,255,.72);
+    --glass: rgba(255,255,255,.58);
+    --accent: #5b5bd6;
+    --accent-strong: #4f46c7;
+    --accent-soft: rgba(91,91,214,.12);
+    --warn: #a86a1f;
+    --warn-soft: rgba(240,181,82,.18);
+    --pos: #d45560;
+    --neg: #1f9d7c;
+    --shadow: 0 24px 60px rgba(48,72,88,.14), 0 2px 8px rgba(48,72,88,.06);
+  }
+  * { box-sizing: border-box; }
+  ::selection { background: rgba(91,91,214,.22); }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.55; background: var(--bg);
+  }
+  .bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 8% -6%, rgba(255,255,255,.92), transparent 62%),
+      radial-gradient(760px 520px at 96% 8%, rgba(173,196,214,.72), transparent 64%),
+      linear-gradient(155deg, #e7eef1 0%, #dbe6eb 48%, #d3e0e6 100%);
+  }
+  .bg::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(88,116,136,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,116,136,.055) 1px, transparent 1px);
+    background-size: 52px 52px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.8), rgba(0,0,0,.16) 70%, transparent);
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.8), rgba(0,0,0,.16) 70%, transparent);
+  }
+  .bg::after {
+    content: ""; position: absolute; width: 440px; height: 440px; right: -120px; bottom: -160px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(240,157,157,.35), transparent 68%);
+    filter: blur(6px);
+  }
+  header, main { position: relative; z-index: 1; }
+  header {
+    max-width: 1240px; margin: 0 auto;
+    padding: calc(30px + env(safe-area-inset-top)) 28px 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(255,255,255,.55));
+    border: 1px solid rgba(255,255,255,.9); box-shadow: var(--shadow);
+  }
+  .mark span {
+    width: 18px; height: 18px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+    background: linear-gradient(135deg, var(--accent), #8f8ff0);
+    box-shadow: 0 4px 12px rgba(91,91,214,.38);
+  }
+  .brand h1 {
+    margin: 0; font-family: "Iowan Old Style", "Palatino Linotype", "Songti SC", serif;
+    font-size: clamp(24px, 6vw, 30px); font-weight: 500; letter-spacing: .06em; line-height: 1.1;
+  }
+  .brand p { margin: 3px 0 0; font-size: 11px; letter-spacing: .28em; color: var(--muted); }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill, .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border-radius: 999px; font-size: 11px; white-space: nowrap;
+    color: var(--accent-strong); background: var(--accent-soft);
+    border: 1px solid rgba(91,91,214,.22);
+  }
+  .pill.subtle { color: var(--muted); background: rgba(255,255,255,.45); border-color: rgba(255,255,255,.8); }
+  main {
+    max-width: 1240px; margin: 0 auto;
+    padding: 18px 28px calc(56px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: 340px minmax(0,1fr); gap: 22px; align-items: start;
+  }
+  .panel {
+    background: var(--glass); border: 1px solid var(--line); border-radius: 24px; padding: 24px;
+    backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  .panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .step {
+    font-family: "Iowan Old Style", Georgia, serif; font-size: 13px; color: var(--accent);
+    border: 1px solid rgba(91,91,214,.25); border-radius: 9px; padding: 3px 8px;
+    background: rgba(255,255,255,.55);
+  }
+  .panel h2 { margin: 0; font-size: 16px; font-weight: 500; letter-spacing: .02em; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  input[type=number] {
+    width: 100%; height: 44px; padding: 0 12px;
+    border: 1px solid rgba(255,255,255,.9); border-radius: 12px;
+    background: rgba(255,255,255,.72); color: var(--ink); font-size: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    box-shadow: inset 0 1px 3px rgba(48,72,88,.06);
+    transition: border-color .18s, box-shadow .18s;
+  }
+  input[type=number]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .section-label {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 20px 0 10px; font-size: 11px; color: var(--muted); letter-spacing: .06em;
+  }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .checks label {
+    margin: 0; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 10px 13px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    color: var(--muted); background: rgba(255,255,255,.5);
+    border: 1px solid rgba(255,255,255,.85); transition: all .18s;
+  }
+  .checks label:hover { transform: translateY(-1px); border-color: rgba(91,91,214,.35); }
+  .checks label.checked { color: var(--accent-strong); background: var(--accent-soft); border-color: rgba(91,91,214,.4); }
+  .checks input { accent-color: var(--accent); width: 13px; height: 13px; margin: 0; }
+  .add-custom {
+    min-height: 44px; margin-top: 10px; padding: 10px 14px; border-radius: 999px; font-size: 12px;
+    color: var(--accent-strong); background: rgba(255,255,255,.42);
+    border: 1px dashed rgba(91,91,214,.45); transition: all .18s;
+  }
+  .add-custom:hover { transform: translateY(-1px); background: var(--accent-soft); }
+  .custom-form { display: none; margin-top: 10px; gap: 10px; grid-template-columns: 1fr 1fr; }
+  .custom-form.open { display: grid; }
+  .custom-form .field label b { color: var(--accent-strong); font-weight: 500; }
+  .custom-form input[type=text] {
+    width: 100%; height: 44px; padding: 0 11px;
+    border: 1px solid rgba(255,255,255,.9); border-radius: 11px;
+    background: rgba(255,255,255,.72); color: var(--ink); font-size: 12px;
+    box-shadow: inset 0 1px 3px rgba(48,72,88,.06);
+  }
+  .custom-form input[type=text]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .custom-form input[type=number] {
+    height: 44px; font-size: 12px; -moz-appearance: textfield;
+  }
+  .custom-form input[type=number]::-webkit-inner-spin-button,
+  .custom-form input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none; margin: 0;
+  }
+  .custom-form button {
+    grid-column: 1 / -1; height: 44px; padding: 0 13px; border-radius: 11px; font-size: 12px;
+    color: #fff; background: var(--accent); white-space: nowrap;
+  }
+  .custom-form button:hover { background: var(--accent-strong); }
+  .custom-chip {
+    display: inline-flex; align-items: center; gap: 2px;
+    min-height: 44px; padding: 4px 4px 4px 12px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid rgba(91,91,214,.4);
+  }
+  .custom-chip label {
+    margin: 0; padding: 0; border: 0; background: none; color: var(--accent-strong);
+    font-size: 12px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .custom-chip .remove {
+    min-width: 36px; min-height: 44px; padding: 0 3px; font-size: 18px; line-height: 1; color: var(--muted);
+    background: none; border: 0;
+  }
+  .custom-chip .remove:hover { color: var(--pos); transform: none; }
+  .toggles { display: flex; gap: 8px; margin-top: 16px; }
+  .toggle {
+    position: relative; flex: 1; display: flex; align-items: center; gap: 9px;
+    min-height: 44px; padding: 10px 12px; border-radius: 13px; font-size: 12px; cursor: pointer;
+    background: rgba(255,255,255,.52); border: 1px solid rgba(255,255,255,.85); transition: all .18s;
+  }
+  .toggle:hover { transform: translateY(-1px); }
+  .toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .track { width: 30px; height: 18px; border-radius: 999px; background: #c7d1d8; position: relative; flex: none; transition: background .2s; }
+  .track::after {
+    content: ""; position: absolute; width: 12px; height: 12px; left: 3px; top: 3px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); transition: transform .2s;
+  }
+  .toggle input:checked + .track { background: var(--accent); }
+  .toggle input:checked + .track::after { transform: translateX(12px); }
+  .toggle input:focus-visible + .track { box-shadow: 0 0 0 4px var(--accent-soft); }
+  button { font: inherit; cursor: pointer; border: 0; transition: transform .16s, box-shadow .16s, background .16s; }
+  button:hover { transform: translateY(-1px); }
+  button:active { transform: translateY(0) scale(.985); }
+  button:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .primary {
+    width: 100%; height: 46px; margin-top: 18px; border-radius: 14px;
+    background: var(--accent); color: #fff; font-size: 14px; letter-spacing: .04em;
+    box-shadow: 0 12px 28px rgba(91,91,214,.32);
+  }
+  .primary:hover { background: var(--accent-strong); }
+  .actions { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 10px; }
+  .actions button {
+    height: 44px; border-radius: 11px; font-size: 12px; color: var(--muted);
+    background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.9);
+  }
+  .actions button:hover { color: var(--accent-strong); background: rgba(255,255,255,.85); }
+  .selftest {
+    margin-top: 16px; font-size: 11px; padding: 8px 11px; border-radius: 10px;
+    color: var(--muted); background: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.8);
+  }
+  .selftest.ok { color: var(--neg); background: rgba(31,157,124,.1); border-color: rgba(31,157,124,.25); }
+  .selftest.bad { color: var(--warn); background: var(--warn-soft); border-color: rgba(240,181,82,.3); }
+  .results { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .geo { font-size: 12px; color: var(--muted); margin: -6px 0 14px; }
+  .geo b { color: var(--ink); font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 500; }
+  #badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 4px 0 18px; }
+  .kpi-card {
+    padding: 18px 20px; border-radius: 18px;
+    background: linear-gradient(145deg, rgba(255,255,255,.86), rgba(255,255,255,.55));
+    border: 1px solid rgba(255,255,255,.9); box-shadow: 0 10px 26px rgba(48,72,88,.08);
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+  .kpi-value { margin-top: 6px; font-size: clamp(26px, 8vw, 32px); line-height: 1.1; letter-spacing: -.02em; }
+  #table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .kpi-sub { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .window-warning {
+    margin: 0 0 14px; padding: 10px 13px; border-radius: 12px; font-size: 12px;
+    color: var(--warn); background: var(--warn-soft);
+    border: 1px solid rgba(240,181,82,.32); cursor: help;
+  }
+  .msg { margin: 0 0 12px; padding: 10px 13px; border-radius: 12px; font-size: 12px; display: none; }
+  .msg.warn { display: block; color: var(--warn); background: var(--warn-soft); border: 1px solid rgba(240,181,82,.32); }
+  table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: right; padding: 12px 16px; border-bottom: 1px solid rgba(88,116,136,.1); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: 10px; letter-spacing: .05em; }
+  tbody tr { transition: background .18s; }
+  tbody tr:hover { background: rgba(255,255,255,.45); }
+  tr.best td { background: rgba(91,91,214,.08); box-shadow: inset 3px 0 0 var(--accent); }
+  .num-pos { color: var(--pos); }
+  .num-neg { color: var(--neg); }
+  .chart-title { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 70px; gap: 12px; align-items: center; margin: 10px 0; font-size: 12px; }
+  .bar-track { position: relative; height: 18px; background: rgba(88,116,136,.09); border-radius: 7px; }
+  .bar-zero { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: rgba(88,116,136,.34); }
+  .bar { position: absolute; top: 3px; height: 12px; border-radius: 6px; }
+  .bar.pos { background: var(--pos); box-shadow: 0 2px 8px rgba(212,85,96,.28); }
+  .bar.neg { background: var(--neg); box-shadow: 0 2px 8px rgba(31,157,124,.28); }
+  .bar-label { text-align: right; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .sens-panel { display: none; }
+  .sens-panel.show { display: block; }
+  .empty { color: var(--muted); font-size: 13px; padding: 28px 0; text-align: center; }
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+    header { padding-bottom: 0; }
+    .results { gap: 18px; }
+  }
+  @media (max-width: 560px) {
+    header, main { padding-left: 16px; padding-right: 16px; }
+    .panel { padding: 18px; border-radius: 20px; }
+    .kpi { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 110px 1fr 60px; gap: 8px; }
+    .brand h1 { font-size: 26px; }
+  }
+  @media print {
+    body { background: #fff; color: #111; }
+    .bg, .actions, .primary, .selftest { display: none !important; }
+    header, main { display: block; padding: 0; max-width: none; }
+    .panel { background: #fff; border: 1px solid #ddd; box-shadow: none; backdrop-filter: none; margin-bottom: 16px; border-radius: 0; }
+    .brand h1, .geo, th { color: #111; }
+    .num-pos { color: #a11; }
+    .num-neg { color: #161; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header>
+  <div class="brand">
+    <div class="mark" aria-hidden="true"><span></span></div>
+    <div>
+      <h1>碳迹</h1>
+      <p>CarbonTrace</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="pill" id="version-chip"></span>
+    <span class="pill subtle" id="schema-chip"></span>
+    <span class="pill subtle">A1–A3</span>
+  </div>
+</header>
+
+<main>
+  <aside class="panel setup">
+    <div class="panel-head"><span class="step">01</span><h2>设置</h2></div>
+    <div class="field-grid">
+      <div class="field"><label for="length">长 / m</label><input type="number" id="length" value="20" min="0" step="0.1"></div>
+      <div class="field"><label for="width">宽 / m</label><input type="number" id="width" value="15" min="0" step="0.1"></div>
+      <div class="field"><label for="height">高 / m</label><input type="number" id="height" value="10" min="0" step="0.1"></div>
+      <div class="field"><label for="wwr">窗墙比</label><input type="number" id="wwr" value="0.3" min="0" max="1" step="0.01"></div>
+    </div>
+
+    <div class="section-label"><span>材料方案</span><span id="scheme-count"></span></div>
+    <div class="checks" id="schemes"></div>
+    <button class="add-custom" id="add-custom-toggle" type="button">＋ 自定义建材</button>
+    <div class="custom-form" id="custom-form">
+      <div class="field"><label for="custom-name">名称</label><input type="text" id="custom-name" placeholder="例如：竹材" maxlength="24"></div>
+      <div class="field"><label for="custom-factor">碳因子 <b>kgCO₂e/m³</b></label><input type="number" id="custom-factor" placeholder="例如：120" step="any"></div>
+      <button type="button" id="custom-add">添加</button>
+    </div>
+
+    <div class="toggles">
+      <label class="toggle"><input type="checkbox" id="roof"><span class="track"></span><span>屋面</span></label>
+      <label class="toggle"><input type="checkbox" id="rebar"><span class="track"></span><span>配筋</span></label>
+    </div>
+
+    <button class="primary" id="run">计算对比</button>
+    <div class="actions">
+      <button id="sens">敏感性</button>
+      <button id="export">CSV</button>
+      <button id="print">打印</button>
+    </div>
+    <div class="selftest" id="selftest">自检中…</div>
+  </aside>
+
+  <section class="results">
+    <div class="panel">
+      <div class="panel-head"><span class="step">02</span><h2>结果</h2></div>
+      <div class="geo" id="geo"></div>
+      <div id="badges"></div>
+      <div class="kpi" id="kpi"></div>
+      <div class="window-warning" id="window-warning"></div>
+      <div id="msg" class="msg"></div>
+      <div id="table"></div>
+    </div>
+    <div class="panel"><div id="chart"></div></div>
+    <div class="panel sens-panel" id="sens-panel"></div>
+  </section>
+</main>
+
+<script>
+// 数据由 factors.json 经 build_web.exe 注入 —— 单一数据源，勿手改本段。
+const FACTORS = /*__FACTORS_START__*/{"BLOCK":{"default_selected":false,"error_hint":null,"name":"砌块","qty":0.2,"rebar_applicable":false,"tag":"GB/T 51366-2019 附录, 336 kgCO2e/m3","unit":"m3","value":336.0},"C30":{"default_selected":true,"error_hint":null,"name":"C30 混凝土","qty":0.2,"rebar_applicable":true,"tag":"GB/T 51366-2019 附录, 295 kgCO2e/m3","unit":"m3","value":295.0},"C50":{"default_selected":true,"error_hint":null,"name":"C50 混凝土","qty":0.2,"rebar_applicable":true,"tag":"GB/T 51366-2019 附录, 385 kgCO2e/m3","unit":"m3","value":385.0},"GLULAM_BIO":{"default_selected":true,"error_hint":null,"name":"胶合木(仅生物碳)","qty":0.2,"rebar_applicable":false,"tag":"文献值: 生物碳暂存 -800 kgCO2e/m3; 未扣生产排放","unit":"m3","value":-800.0},"GLULAM_NET":{"default_selected":true,"error_hint":null,"name":"胶合木(净, 扣生产排放)","qty":0.2,"rebar_applicable":false,"tag":"生物碳 -800 + 生产排放 +250 = 净 -550 kgCO2e/m3 (文献中值)","unit":"m3","value":-550.0},"GLULAM_NOBIO":{"default_selected":false,"error_hint":"文献未给统一数值，请用 --factor 指定","name":"胶合木(不含固碳)","qty":0.2,"rebar_applicable":false,"tag":"文献未给统一数值 —— 需用 --factor 指定, 不编造","unit":"m3","value":null},"GLULAM_STD":{"default_selected":false,"error_hint":"国标无缺省因子，请选文献口径","name":"胶合木(国标口径)","qty":0.2,"rebar_applicable":false,"tag":"GB/T 51366-2019 附录无胶合木缺省值 —— 不编造","unit":"m3","value":null},"REBAR":{"default_selected":false,"error_hint":null,"name":"钢筋 HRB335 (配筋增量)","qty":16.0,"rebar_applicable":false,"tag":"与 --include-rebar 同源: 80 kg/m3 × 200mm 墙 = 16 kg/m2; 2.05 kgCO2e/kg","unit":"kg","value":2.05},"STEEL":{"default_selected":true,"error_hint":null,"name":"型钢 Q345 (3mm 压型钢板+龙骨)","qty":30.0,"rebar_applicable":false,"tag":"GB/T 51366-2019 附录, 2.35 kgCO2e/kg; 默认 30 kg/m2 墙面","unit":"kg","value":2.35}}/*__FACTORS_END__*/;
+const PARAMS  = /*__PARAMS_START__*/{"kg_qty_multipliers":[0.8,1.0,1.2],"rebar_factor":2.05,"rebar_rate":80.0,"scenario_explore_rebar":true,"scenario_explore_roof":true,"sensitivity":{"factor_delta":0.1,"wwr_delta":0.2},"tree_absorption":20.0,"tree_lifetime":40.0,"wall_thickness_options":[0.15,0.2,0.25],"window_factor":0.0,"window_warning":"窗隐含碳按 0 处理；只算 A1-A3 时总碳随窗墙比线性下降，不能推出『多开窗更环保』。"}/*__PARAMS_END__*/;
+const SELF_TEST = /*__SELFTEST_START__*/{"cases":[{"expect":{"C30":28.91},"name":"C30 基线","rebar":false,"roof":false,"schemes":["C30"]},{"expect":{"GLULAM_BIO":-78.4},"name":"胶合木仅生物碳","rebar":false,"roof":false,"schemes":["GLULAM_BIO"]},{"expect":{"C30":46.61},"name":"C30 含屋面","rebar":false,"roof":true,"schemes":["C30"]},{"expect":{"C30":44.982},"name":"C30 含配筋","rebar":true,"roof":false,"schemes":["C30"]},{"expect":{"REBAR":16.072},"name":"REBAR 配筋增量","rebar":false,"roof":false,"schemes":["REBAR"]}],"schema":"carbon.v2","version":"GB/T 51366-2019"}/*__SELFTEST_END__*/;
+
+const TREE_ABSORPTION = PARAMS.tree_absorption || 20;
+const TREE_LIFE = PARAMS.tree_lifetime || 40;
+const WALL_THICK = PARAMS.wall_thickness_options || [0.15, 0.2, 0.25];
+const KG_MULT = PARAMS.kg_qty_multipliers || [0.8, 1.0, 1.2];
+const REBAR_RATE = PARAMS.rebar_rate || 80;
+const REBAR_FACTOR = PARAMS.rebar_factor || 2.05;
+
+function carbonKg(area, qty, factor, withRebar, f) {
+  let c = area * qty * factor;
+  if (withRebar && f.rebar_applicable) c += area * qty * REBAR_RATE * REBAR_FACTOR;
+  return c;
+}
+
+function scenarioBand(L, W, gross, wwr, f, factor, baseQty) {
+  const opaque = gross * (1 - wwr);
+  const roofFull = L * W;
+  const qtyList = f.unit === 'm3' ? WALL_THICK : KG_MULT.map(m => baseQty * m);
+  const vals = [];
+  qtyList.forEach(q => {
+    [false, true].forEach(rb => {
+      if (rb && !PARAMS.scenario_explore_rebar) return;
+      [false, true].forEach(rf => {
+        if (rf && !PARAMS.scenario_explore_roof) return;
+        const area = opaque + (rf ? roofFull : 0);
+        vals.push(carbonKg(area, q, factor, rb, f) / 1000);
+      });
+    });
+  });
+  vals.sort((a, b) => a - b);
+  const n = vals.length;
+  const med = n % 2 ? vals[(n - 1) / 2] : (vals[n / 2 - 1] + vals[n / 2]) / 2;
+  return { min: vals[0], med: med, max: vals[n - 1] };
+}
+
+function computeCore(L, W, H, wwr, keys, withRoof, withRebar) {
+  const gross = 2 * (L + W) * H;
+  const glazing = gross * wwr;
+  const opaque = gross * (1 - wwr);
+  const roofFull = L * W;
+  const roof = withRoof ? roofFull : 0;
+  const area = opaque + roof;
+  const results = keys.map(k => {
+    const f = FACTORS[k];
+    if (!f) return { key: k, name: k, error: '未知方案: ' + k };
+    if (f.value === null) {
+      return { key: k, name: f.name, error: f.error_hint || '无可用因子，需指定因子' };
+    }
+    const t = carbonKg(area, f.qty, f.value, withRebar, f) / 1000;
+    const band = scenarioBand(L, W, gross, wwr, f, f.value, f.qty);
+    const treeYears = Math.abs(t) * 1000 / TREE_ABSORPTION;
+    return {
+      key: k, name: f.name, carbon: t,
+      low: band.min, med: band.med, high: band.max,
+      treeYears: treeYears, trees40: treeYears / TREE_LIFE
+    };
+  });
+  const valid = results.filter(r => r.error === undefined);
+  const baseObj = valid.find(r => r.key === 'C30') || valid[0];
+  const base = baseObj ? baseObj.carbon : undefined;
+  valid.forEach(r => {
+    r.reduction = (base !== undefined && base !== 0 && r.carbon !== base)
+      ? (base - r.carbon) / base * 100 : null;
+  });
+  return { gross, glazing, opaque, roof, withRoof, withRebar, results, valid };
+}
+
+function readInputs() {
+  const L = parseFloat(document.getElementById('length').value);
+  const W = parseFloat(document.getElementById('width').value);
+  const H = parseFloat(document.getElementById('height').value);
+  const wwr = parseFloat(document.getElementById('wwr').value);
+  if ([L, W, H, wwr].some(isNaN) || L <= 0 || W <= 0 || H <= 0 || wwr < 0 || wwr > 1) {
+    alert('请输入有效参数：长宽高为正数，窗墙比 0~1');
+    return null;
+  }
+  const keys = Array.from(document.querySelectorAll('#schemes input:checked')).map(el => el.value);
+  if (!keys.length) { alert('至少选择一个方案'); return null; }
+  return {
+    L, W, H, wwr, keys,
+    roof: document.getElementById('roof').checked,
+    rebar: document.getElementById('rebar').checked
+  };
+}
+
+function compute() {
+  const input = readInputs();
+  if (!input) return;
+  const d = computeCore(input.L, input.W, input.H, input.wwr, input.keys, input.roof, input.rebar);
+  window.lastData = d;
+  render(d);
+}
+
+function render(d) {
+  document.getElementById('geo').innerHTML =
+    '外墙 <b>' + d.gross.toFixed(1) + '</b> m² ｜ 窗 <b>' + d.glazing.toFixed(1) +
+    '</b> m² ｜ 实墙 <b>' + d.opaque.toFixed(1) + '</b> m² ｜ 屋面 <b>' + d.roof.toFixed(1) +
+    '</b> m²（' + (d.withRoof ? '计入' : '未计入') + '）';
+
+  document.getElementById('badges').innerHTML =
+    '<span class="badge">' + (d.withRebar ? '含配筋 80 kg/m³' : '素混凝土口径') + '</span>' +
+    '<span class="badge">植树 20 kg/棵·年</span>' +
+    '<span class="badge">' + (SELF_TEST.version || 'GB/T 51366-2019') + '</span>' +
+    '<span class="badge">情景带 12 组</span>';
+
+  const wEl = document.getElementById('window-warning');
+  wEl.textContent = '窗碳按 0 计 · 勿解读为多开窗更环保';
+  wEl.title = PARAMS.window_warning || '窗隐含碳按 0 处理';
+
+  const hasErr = d.results.some(r => r.error !== undefined);
+  const msg = document.getElementById('msg');
+  if (hasErr) {
+    msg.className = 'msg warn';
+    msg.textContent = '提示：' + d.results.filter(r => r.error !== undefined)
+      .map(r => r.name + ' — ' + r.error).join('；');
+  } else { msg.className = 'msg'; msg.textContent = ''; }
+
+  if (!d.valid.length) {
+    document.getElementById('table').innerHTML = '<div class="empty">所选方案均无可用因子</div>';
+    document.getElementById('chart').innerHTML = '';
+    return;
+  }
+
+  const best = d.valid.reduce((a, b) => a.carbon < b.carbon ? a : b);
+  document.getElementById('kpi').innerHTML =
+    '<div class="kpi-card"><div class="kpi-label">最低碳排</div>' +
+    '<div class="kpi-value mono ' + (best.carbon < 0 ? 'num-neg' : 'num-pos') + '">' +
+    best.carbon.toFixed(1) + '</div><div class="kpi-sub">' + best.name + ' · tCO₂e</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">等效植树</div>' +
+    '<div class="kpi-value mono">' + best.trees40.toFixed(0) + '</div>' +
+    '<div class="kpi-sub">棵 × 40 年</div></div>';
+  let html = '<table><thead><tr><th>方案</th><th>碳排 (tCO₂e)</th><th>情景带</th><th>中位数</th>' +
+             '<th>减碳%</th><th>树·年</th><th>≈棵×40年</th></tr></thead><tbody>';
+  d.results.forEach(r => {
+    if (r.error !== undefined) {
+      html += '<tr><td>' + r.name + '</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>';
+      return;
+    }
+    const cls = r.carbon < 0 ? 'num-neg' : 'num-pos';
+    const red = r.reduction === null ? '基准' : (r.reduction >= 0 ? '+' : '') + r.reduction.toFixed(1) + '%';
+    html += '<tr' + (r === best ? ' class="best"' : '') + '><td>' + r.name + '</td>' +
+      '<td class="' + cls + ' mono">' + r.carbon.toFixed(1) + '</td>' +
+      '<td class="mono">' + r.low.toFixed(1) + ' ~ ' + r.high.toFixed(1) + '</td>' +
+      '<td class="mono">' + r.med.toFixed(1) + '</td>' +
+      '<td>' + red + '</td><td class="mono">' + r.treeYears.toFixed(0) +
+      '</td><td class="mono">' + r.trees40.toFixed(0) + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('table').innerHTML = html;
+
+  const absVals = d.valid.map(r => Math.abs(r.carbon));
+  const maxAbs = Math.max(...absVals, 1);
+  const minAbs = Math.min(...absVals.filter(v => v > 0), maxAbs);
+  let bars = '<div class="chart-title">方案对比</div>';
+  if (maxAbs / minAbs > 10) {
+    bars += '<div style="font-size:12px;color:var(--warn)">量级差较大，以数值为准</div>';
+  }
+  d.valid.forEach(r => {
+    const w = Math.abs(r.carbon) / maxAbs * 48;
+    const pos = r.carbon >= 0;
+    const style = pos ? 'left:50%; width:' + w + '%' : 'right:50%; width:' + w + '%';
+    bars += '<div class="bar-row"><div>' + r.name + '</div>' +
+      '<div class="bar-track"><div class="bar-zero"></div>' +
+      '<div class="bar ' + (pos ? 'pos' : 'neg') + '" style="' + style + '"></div></div>' +
+      '<div class="bar-label mono ' + (pos ? 'num-pos' : 'num-neg') + '">' + r.carbon.toFixed(1) + '</div></div>';
+  });
+  document.getElementById('chart').innerHTML = bars;
+}
+
+function runSensitivity() {
+  const input = readInputs();
+  if (!input) return;
+  const usable = input.keys.find(k => FACTORS[k] && FACTORS[k].value !== null) || input.keys[0];
+  const f = FACTORS[usable];
+  const factor = f ? f.value : null;
+  const qty = f ? f.qty : 0;
+  if (factor === null || factor === undefined) {
+    alert('所选方案无可用因子，无法做敏感性分析');
+    return;
+  }
+  const L = input.L, W = input.W, H = input.H, wwr = input.wwr;
+  const single = (ww, roof, rebar, fac, q) => {
+    const gross = 2 * (L + W) * H;
+    const opaque = gross * (1 - ww);
+    const area = opaque + (roof ? L * W : 0);
+    return carbonKg(area, q, fac, rebar, f) / 1000;
+  };
+  const base = single(wwr, false, false, factor, qty);
+  const rows = [];
+  const add = (name, low, high) => {
+    const impact = Math.max(Math.abs(low - base), Math.abs(high - base)) / Math.abs(base) * 100;
+    rows.push({ param: name, low, base, high, impact });
+  };
+  add('屋面 不计→计入', base, single(wwr, true, false, factor, qty));
+  add('配筋 0→' + Math.round(REBAR_RATE) + ' kg/m3', base, single(wwr, false, true, factor, qty));
+  const d = (PARAMS.sensitivity || {}).wwr_delta || 0.2;
+  const loW = Math.max(0, wwr - d), hiW = Math.min(1, wwr + d);
+  add('窗墙比 ' + wwr.toFixed(2) + '→' + loW.toFixed(2) + '/' + hiW.toFixed(2),
+      single(loW, false, false, factor, qty), single(hiW, false, false, factor, qty));
+  if (f.unit === 'm3' && WALL_THICK.length >= 2) {
+    add('墙厚 200→' + Math.round(WALL_THICK[0] * 1000) + '/' + Math.round(WALL_THICK[WALL_THICK.length - 1] * 1000) + 'mm',
+        single(wwr, false, false, factor, WALL_THICK[0]),
+        single(wwr, false, false, factor, WALL_THICK[WALL_THICK.length - 1]));
+  }
+  const fd = (PARAMS.sensitivity || {}).factor_delta || 0.1;
+  add('碳因子 ±' + Math.round(fd * 100) + '%',
+      single(wwr, false, false, factor * (1 - fd), qty),
+      single(wwr, false, false, factor * (1 + fd), qty));
+  rows.sort((a, b) => b.impact - a.impact);
+
+  let html = '<div class="chart-title">敏感性分析 (OAT) — 基准方案 ' + (f ? f.name : usable) +
+             '，基准 ' + base.toFixed(2) + ' tCO₂e</div>';
+  html += '<table><thead><tr><th>参数</th><th>低值</th><th>基准</th><th>高值</th><th>影响</th></tr></thead><tbody>';
+  rows.forEach(r => {
+    html += '<tr><td>' + r.param + '</td><td class="mono">' + r.low.toFixed(1) +
+      '</td><td class="mono">' + r.base.toFixed(1) + '</td><td class="mono">' + r.high.toFixed(1) +
+      '</td><td class="mono">' + r.impact.toFixed(1) + '%</td></tr>';
+  });
+  html += '</tbody></table>';
+  html += '<div style="margin-top:10px;font-size:12px;color:var(--muted)">主导因素：<b style="color:var(--accent-strong)">' +
+    rows[0].param + '</b>（' + rows[0].impact.toFixed(1) + '%）</div>';
+  const panel = document.getElementById('sens-panel');
+  panel.innerHTML = html;
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function exportCsv() {
+  const d = window.lastData;
+  if (!d) { alert('请先点击「计算并对比」'); return; }
+  const head = ['方案', '碳排(tCO2e)', '情景带下限', '中位数', '情景带上限', '减碳%', '树·年', '棵x40年'];
+  const lines = [head.join(',')];
+  d.results.forEach(r => {
+    if (r.error !== undefined) { lines.push([r.name, '--', '--', '--', '--', '--', '--', '--'].join(',')); return; }
+    lines.push([
+      '"' + r.name + '"', r.carbon.toFixed(3), r.low.toFixed(3), r.med.toFixed(3), r.high.toFixed(3),
+      r.reduction === null ? '基准' : r.reduction.toFixed(2), r.treeYears.toFixed(1), r.trees40.toFixed(1)
+    ].join(','));
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '碳迹_CarbonTrace_' + (SELF_TEST.version || 'v1') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+
+function runSelfTest() {
+  const el = document.getElementById('selftest');
+  try {
+    const cases = SELF_TEST.cases || [];
+    let pass = 0, total = 0;
+    const bad = [];
+    cases.forEach(c => {
+      const d = computeCore(20, 15, 10, 0.3, c.schemes || [], !!c.roof, !!c.rebar);
+      Object.keys(c.expect || {}).forEach(k => {
+        const r = d.results.find(x => x.key === k);
+        total++;
+        if (r && r.carbon !== undefined && Math.abs(r.carbon - c.expect[k]) < 1e-6) pass++;
+        else bad.push(c.name + '/' + k);
+      });
+    });
+    if (total === 0) {
+      el.className = 'selftest bad';
+      el.textContent = '自检未运行：请先运行 build_web.exe 注入数据';
+    } else if (pass === total) {
+      el.className = 'selftest ok';
+      el.textContent = '✓ 自检通过 ' + pass + '/' + total + '：网页公式与 CLI 计算一致';
+    } else {
+      el.className = 'selftest bad';
+      el.textContent = '✗ 自检失败 ' + pass + '/' + total + '：' + bad.join('、') + '（请重跑 build_web.exe）';
+    }
+  } catch (e) {
+    el.className = 'selftest bad';
+    el.textContent = '自检异常：' + e.message;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function updateCount() {
+  document.getElementById('scheme-count').textContent =
+    document.querySelectorAll('#schemes input:checked').length + ' 已选';
+}
+
+function renderSchemes() {
+  const box = document.getElementById('schemes');
+  box.innerHTML = '';
+  Object.keys(FACTORS).forEach(k => {
+    const f = FACTORS[k];
+    const cb = '<input type="checkbox" value="' + escapeHtml(k) + '"' +
+               (f.default_selected ? ' checked' : '') + '> ' + escapeHtml(f.name);
+    if (f.custom) {
+      const chip = document.createElement('span');
+      chip.className = 'custom-chip';
+      const lab = document.createElement('label');
+      lab.innerHTML = cb;
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'remove';
+      rm.textContent = '×';
+      rm.title = '移除自定义建材';
+      rm.addEventListener('click', () => {
+        delete FACTORS[k];
+        renderSchemes();
+        compute();
+      });
+      lab.querySelector('input').addEventListener('change', e => {
+        f.default_selected = e.target.checked;
+        updateCount();
+      });
+      chip.appendChild(lab);
+      chip.appendChild(rm);
+      box.appendChild(chip);
+      return;
+    }
+    const lab = document.createElement('label');
+    lab.innerHTML = cb;
+    if (f.default_selected) lab.classList.add('checked');
+    lab.querySelector('input').addEventListener('change', e => {
+      lab.classList.toggle('checked', e.target.checked);
+      updateCount();
+    });
+    box.appendChild(lab);
+  });
+  updateCount();
+}
+
+function addCustom() {
+  const nameEl = document.getElementById('custom-name');
+  const facEl = document.getElementById('custom-factor');
+  const name = nameEl.value.trim();
+  const factor = parseFloat(facEl.value);
+  if (!name) { alert('请输入建材名称'); nameEl.focus(); return; }
+  if (!isFinite(factor)) { alert('请输入有效的碳因子'); facEl.focus(); return; }
+  const upperName = name.toUpperCase();
+  const key = 'CUSTOM_' + upperName;
+  if (FACTORS[key] || Object.keys(FACTORS).some(k => k.toUpperCase() === upperName)) {
+    alert('该名称已存在'); return;
+  }
+  const mid = WALL_THICK[Math.floor(WALL_THICK.length / 2)] || 0.2;
+  FACTORS[key] = {
+    name: name, value: factor, unit: 'm3', qty: mid, tag: '自定义建材',
+    rebar_applicable: false, error_hint: null, default_selected: true, custom: true
+  };
+  nameEl.value = '';
+  facEl.value = '';
+  document.getElementById('custom-form').classList.remove('open');
+  renderSchemes();
+  compute();
+}
+
+function init() {
+  renderSchemes();
+  document.getElementById('add-custom-toggle').addEventListener('click', () => {
+    document.getElementById('custom-form').classList.toggle('open');
+  });
+  document.getElementById('custom-add').addEventListener('click', addCustom);
+  document.getElementById('custom-name').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('custom-factor').focus(); }
+  });
+  document.getElementById('custom-factor').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addCustom();
+  });
+  document.getElementById('version-chip').textContent = SELF_TEST.version || 'GB/T 51366-2019';
+  document.getElementById('schema-chip').textContent = SELF_TEST.schema || 'carbon.v2';
+  document.getElementById('run').addEventListener('click', compute);
+  document.getElementById('sens').addEventListener('click', runSensitivity);
+  document.getElementById('export').addEventListener('click', exportCsv);
+  document.getElementById('print').addEventListener('click', () => window.print());
+  runSelfTest();
+  compute();
+}
+
+init();
+(function () {
+  var code = new URLSearchParams(location.search).get('sharecode');
+  var mf = document.getElementById('ct-manifest');
+  if (code && mf) mf.href = './manifest.webmanifest?sharecode=' + encodeURIComponent(code);
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      var url = './sw.js' + (code ? '?sharecode=' + encodeURIComponent(code) : '');
+      navigator.serviceWorker.register(url).catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
